@@ -1,0 +1,20 @@
+
+### `.gitignore`
+
+```gitignore
+# Dependencias
+node_modules/
+package-lock.json
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Editores
+.vscode/
+.idea/
+*.swp
+
+# Build / temporales
+dist/
+*.log
