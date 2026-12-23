@@ -18,45 +18,72 @@ html, body {
   color: #f5f5ff;
 }
 
-/* Layout principal: 3 filas, altura dinámica del viewport */
 #app {
   position: fixed;
   inset: 0;
-  height: 100dvh; /* dynamic viewport height: respeta barras del navegador móvil */
-  display: flex;
-  flex-direction: column;
+  height: 100dvh;
   background: radial-gradient(circle at 50% 30%, #14142a 0%, #0a0a14 70%);
 }
-
-/* Fallback para navegadores sin dvh */
 @supports not (height: 100dvh) {
-  #app {
-    height: 100vh;
+  #app { height: 100vh; }
+}
+
+/* ---------- MARCO DE JUEGO (ocupa todo) ---------- */
+#game-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+#game-canvas {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  /* Ocupa el máximo posible respetando 16:9 */
+  width: min(100vw, 100dvh * 16 / 9);
+  height: min(100dvh, 100vw * 9 / 16);
+  display: block;
+  background: #0a0a14;
+}
+@supports not (height: 100dvh) {
+  #game-canvas {
+    width: min(100vw, 100vh * 16 / 9);
+    height: min(100vh, 100vw * 9 / 16);
   }
 }
 
-/* ---------- BARRA SUPERIOR (HUD) ---------- */
+/* ---------- HUD SUPERPUESTO ---------- */
 #top-bar {
-  flex: 0 0 auto;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 8px 12px;
-  background: rgba(10, 10, 20, 0.6);
-  border-bottom: 1px solid rgba(0, 229, 255, 0.15);
+  gap: 10px;
+  padding: 6px 10px;
+  pointer-events: none; /* no bloquea toques al canvas */
   z-index: 10;
+  background: linear-gradient(180deg, rgba(10,10,20,0.75) 0%, rgba(10,10,20,0) 100%);
+}
+#top-bar > * {
+  pointer-events: auto; /* pero los hijos sí reciben toques */
 }
 
-#top-bar > div {
+#hud-lives, #hud-score, #hud-best {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 2px;
+  gap: 1px;
 }
+#hud-best { align-items: flex-end; }
 
 .hud-label {
-  font-size: 8px;
+  font-size: clamp(9px, 1.6vw, 11px);
   letter-spacing: 1.5px;
   color: #a855f7;
   opacity: 0.9;
@@ -65,9 +92,8 @@ html, body {
 
 #lives-container {
   display: flex;
-  gap: 4px;
+  gap: 3px;
 }
-
 .life-icon {
   width: 10px;
   height: 10px;
@@ -76,7 +102,6 @@ html, body {
   box-shadow: 0 0 6px rgba(0, 229, 255, 0.7);
   transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
-
 .life-icon.lost {
   background: rgba(255, 255, 255, 0.12);
   box-shadow: none;
@@ -84,27 +109,26 @@ html, body {
 }
 
 #score-value {
-  font-size: 14px;
+  font-size: clamp(14px, 2.6vw, 18px);
   font-weight: bold;
   color: #00e5ff;
   text-shadow: 0 0 6px rgba(0, 229, 255, 0.7);
 }
-
 #best-value {
-  font-size: 12px;
+  font-size: clamp(13px, 2.4vw, 17px);
   font-weight: bold;
   color: #ff2a6d;
   text-shadow: 0 0 6px rgba(255, 42, 109, 0.6);
 }
 
 .hud-btn {
-  width: 32px;
-  height: 32px;
+  width: clamp(30px, 6vw, 36px);
+  height: clamp(30px, 6vw, 36px);
   border-radius: 50%;
   border: 2px solid rgba(0, 229, 255, 0.6);
-  background: rgba(10, 10, 20, 0.6);
+  background: rgba(10, 10, 20, 0.7);
   color: #00e5ff;
-  font-size: 14px;
+  font-size: clamp(13px, 2.6vw, 16px);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -123,71 +147,37 @@ html, body {
   box-shadow: 0 0 10px rgba(255, 42, 109, 0.25);
 }
 
-/* ---------- MARCO DE JUEGO ---------- */
-#game-frame {
-  flex: 1 1 auto;
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 0; /* permite que el flex item encoja */
-  overflow: hidden;
-  padding: 6px;
-}
-
-#game-canvas {
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
-  /* Ocupa el máximo espacio respetando 16:9 dentro del marco */
-  width: auto;
-  height: auto;
-  max-width: 100%;
-  max-height: 100%;
-  aspect-ratio: 16 / 9;
-  display: block;
-  background: #0a0a14;
-  border-radius: 4px;
-  box-shadow: 0 0 20px rgba(0, 229, 255, 0.15), 0 0 4px rgba(0, 229, 255, 0.3);
-}
-
-/* ---------- BARRA INFERIOR (CONTROLES) ---------- */
+/* ---------- CONTROLES SUPERPUESTOS ---------- */
 #bottom-bar {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: none; /* oculto en escritorio */
+  align-items: flex-end;
   justify-content: space-between;
-  gap: 12px;
-  padding: 8px 12px;
-  background: rgba(10, 10, 20, 0.6);
-  border-top: 1px solid rgba(0, 229, 255, 0.15);
+  padding: 10px 14px;
+  pointer-events: none; /* no bloquea toques al canvas */
   z-index: 10;
-  /* Altura mínima para que los botones quepan cómodos */
-  min-height: 80px;
-}
-
-/* En escritorio (con ratón), ocultar controles táctiles */
-#bottom-bar {
-  display: none;
 }
 @media (hover: none) and (pointer: coarse) {
-  #bottom-bar {
-    display: flex;
-  }
+  #bottom-bar { display: flex; }
 }
 
 .touch-group {
   display: flex;
   gap: 10px;
+  pointer-events: auto; /* los botones sí reciben toques */
 }
 
 .touch-btn {
-  width: 60px;
-  height: 60px;
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
   border: 2px solid rgba(0, 229, 255, 0.75);
-  background: rgba(10, 10, 20, 0.6);
+  background: rgba(10, 10, 20, 0.55);
   color: #00e5ff;
-  font-size: 22px;
+  font-size: 20px;
   font-family: ui-monospace, monospace;
   display: flex;
   align-items: center;
@@ -199,6 +189,7 @@ html, body {
   box-shadow: 0 0 14px rgba(0, 229, 255, 0.3), inset 0 0 10px rgba(0, 229, 255, 0.15);
   text-shadow: 0 0 6px rgba(0, 229, 255, 0.8);
   transition: transform 0.08s ease, background 0.1s ease;
+  backdrop-filter: blur(2px);
 }
 .touch-btn:active {
   transform: scale(0.92);
@@ -219,15 +210,15 @@ html, body {
   border-color: rgba(168, 85, 247, 0.7);
   color: #a855f7;
   box-shadow: 0 0 12px rgba(168, 85, 247, 0.3);
-  font-size: 16px;
-  width: 48px;
-  height: 48px;
+  font-size: 14px;
+  width: 44px;
+  height: 44px;
 }
 .touch-btn.pause:active {
   background: rgba(168, 85, 247, 0.25);
 }
 
-/* ---------- PANTALLAS OVERLAY (dentro del marco) ---------- */
+/* ---------- PANTALLAS OVERLAY ---------- */
 .screen {
   position: absolute;
   inset: 0;
@@ -245,29 +236,24 @@ html, body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   text-align: center;
   max-width: 100%;
   max-height: 100%;
   overflow-y: auto;
 }
 
-/* Título del menú */
 #menu-title {
   font-size: clamp(20px, 5vw, 32px);
   font-weight: 800;
   letter-spacing: 5px;
   color: #00e5ff;
-  text-shadow:
-    0 0 10px rgba(0, 229, 255, 0.8),
-    0 0 24px rgba(0, 229, 255, 0.45);
+  text-shadow: 0 0 10px rgba(0, 229, 255, 0.8), 0 0 24px rgba(0, 229, 255, 0.45);
   white-space: nowrap;
 }
 #menu-title span {
   color: #ff2a6d;
-  text-shadow:
-    0 0 10px rgba(255, 42, 109, 0.8),
-    0 0 24px rgba(255, 42, 109, 0.45);
+  text-shadow: 0 0 10px rgba(255, 42, 109, 0.8), 0 0 24px rgba(255, 42, 109, 0.45);
   margin-left: 6px;
 }
 
@@ -288,21 +274,22 @@ html, body {
 }
 
 .screen-subtitle {
-  font-size: 11px;
+  font-size: clamp(12px, 2.2vw, 15px);
   letter-spacing: 2px;
   color: #a855f7;
   opacity: 0.9;
 }
-
 .screen-hint {
-  font-size: 9px;
+  font-size: clamp(11px, 2vw, 14px);
   letter-spacing: 1px;
   color: #6f6f9f;
   margin-top: 8px;
 }
 
+}
+
 .screen-score {
-  font-size: 16px;
+  font-size: clamp(16px, 3vw, 22px);
   color: #00e5ff;
   letter-spacing: 2px;
   text-shadow: 0 0 8px rgba(0, 229, 255, 0.7);
@@ -310,10 +297,10 @@ html, body {
 
 /* ---------- BOTONES ---------- */
 .btn-primary, .btn-secondary {
-  padding: 10px 22px;
+  padding: 11px 24px;
   border-radius: 6px;
   font-family: ui-monospace, monospace;
-  font-size: 12px;
+  font-size: clamp(12px, 2.2vw, 15px);
   font-weight: bold;
   letter-spacing: 2px;
   cursor: pointer;
@@ -331,7 +318,6 @@ html, body {
   transform: scale(1.03);
   box-shadow: 0 0 26px rgba(0, 229, 255, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.4);
 }
-
 .btn-secondary {
   background: transparent;
   border: 2px solid rgba(168, 85, 247, 0.6);
@@ -352,23 +338,21 @@ html, body {
   gap: 6px;
   margin-top: 4px;
 }
-
 #level-buttons {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
   justify-content: center;
 }
-
 .level-btn {
-  width: 32px;
-  height: 32px;
+  width: clamp(32px, 7vw, 40px);
+  height: clamp(32px, 7vw, 40px);
   border-radius: 6px;
   border: 2px solid rgba(0, 229, 255, 0.5);
   background: rgba(10, 10, 20, 0.6);
   color: #00e5ff;
   font-family: ui-monospace, monospace;
-  font-size: 12px;
+  font-size: clamp(12px, 2.4vw, 15px);
   font-weight: bold;
   cursor: pointer;
   transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
@@ -409,4 +393,34 @@ html, body {
 #loading.hidden {
   opacity: 0;
   pointer-events: none;
+}
+
+#rotate-hint {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 10, 20, 0.96);
+  z-index: 200;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  color: #00e5ff;
+  font-size: 14px;
+  letter-spacing: 2px;
+  text-align: center;
+  padding: 20px;
+}
+.rotate-icon {
+  font-size: 48px;
+  animation: rotate 2s ease-in-out infinite;
+}
+@keyframes rotate {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(90deg); }
+}
+
+/* Mostrar solo en móvil vertical */
+@media (hover: none) and (pointer: coarse) and (orientation: portrait) {
+  #rotate-hint { display: flex; }
 }
