@@ -2,20 +2,15 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#0a0a14">
   <title>Umbra Runner</title>
   <link rel="stylesheet" href="./src/style.css">
 </head>
 <body>
-  <main id="game-container">
-    <canvas id="game-canvas" width="480" height="270"></canvas>
-
-    <!-- Título en HTML (nítido) -->
-    <h1 id="game-title">UMBRA<span>RUNNER</span></h1>
-
-    <!-- HUD -->
-    <div id="hud">
+  <div id="app">
+    <!-- Barra superior: HUD -->
+    <header id="top-bar">
       <div id="hud-lives">
         <span class="hud-label">VIDAS</span>
         <div id="lives-container"></div>
@@ -29,68 +24,71 @@
         <span id="best-value">0</span>
       </div>
       <button id="btn-mute" class="hud-btn" aria-label="Silenciar">🔊</button>
-  </div>
+    </header>
 
-    <!-- Pantalla de menú -->
-    <div id="screen-menu" class="screen">
-      <div class="screen-content">
-        <p class="screen-subtitle">Un misterioso corre por la ciudad</p>
-        <button id="btn-play" class="btn-primary">JUGAR</button>
-        <div id="level-select">
-          <span class="hud-label">NIVELES</span>
-          <div id="level-buttons"></div>
+    <!-- Marco de juego -->
+    <main id="game-frame">
+      <canvas id="game-canvas" width="480" height="270"></canvas>
+
+      <!-- Pantallas overlay (dentro del marco) -->
+      <div id="screen-menu" class="screen">
+        <div class="screen-content">
+          <h1 id="menu-title">UMBRA<span>RUNNER</span></h1>
+          <p class="screen-subtitle">Un misterioso corre por la ciudad</p>
+          <button id="btn-play" class="btn-primary">JUGAR</button>
+          <div id="level-select">
+            <span class="hud-label">NIVELES</span>
+            <div id="level-buttons"></div>
+          </div>
+          <p class="screen-hint">Flechas / A-D para moverte · Espacio para saltar</p>
         </div>
-        <p class="screen-hint">Flechas / A-D para moverte · Espacio para saltar</p>
       </div>
-    </div>
 
-    <!-- Pantalla de pausa -->
-    <div id="screen-paused" class="screen">
-      <div class="screen-content">
-        <h2 class="screen-title">PAUSA</h2>
-        <button id="btn-resume" class="btn-primary">REANUDAR</button>
-        <button id="btn-restart-pause" class="btn-secondary">REINICIAR</button>
-        <button id="btn-menu-pause" class="btn-secondary">MENÚ</button>
+      <div id="screen-paused" class="screen">
+        <div class="screen-content">
+          <h2 class="screen-title">PAUSA</h2>
+          <button id="btn-resume" class="btn-primary">REANUDAR</button>
+          <button id="btn-restart-pause" class="btn-secondary">REINICIAR</button>
+          <button id="btn-menu-pause" class="btn-secondary">MENÚ</button>
+        </div>
       </div>
-    </div>
 
-    <!-- Pantalla de game over -->
-    <div id="screen-gameover" class="screen">
-      <div class="screen-content">
-        <h2 class="screen-title danger">FIN DE LA RUN</h2>
-        <p id="gameover-score" class="screen-score">0 orbes</p>
-        <button id="btn-retry" class="btn-primary">REINTENTAR</button>
-        <button id="btn-menu" class="btn-secondary">MENÚ</button>
+      <div id="screen-gameover" class="screen">
+        <div class="screen-content">
+          <h2 class="screen-title danger">FIN DE LA RUN</h2>
+          <p id="gameover-score" class="screen-score">0 orbes</p>
+          <button id="btn-retry" class="btn-primary">REINTENTAR</button>
+          <button id="btn-menu" class="btn-secondary">MENÚ</button>
+        </div>
       </div>
-    </div>
 
-    <!-- Pantalla de victoria -->
-    <div id="screen-victory" class="screen">
-      <div class="screen-content">
-        <h2 class="screen-title victory">¡NIVEL COMPLETADO!</h2>
-        <p id="victory-level-name" class="screen-subtitle">Nivel 1</p>
-        <p id="victory-score" class="screen-score">0 orbes</p>
-        <p id="victory-best" class="screen-hint">Récord: 0</p>
-        <button id="btn-next" class="btn-primary">SIGUIENTE NIVEL</button>
-        <button id="btn-retry-victory" class="btn-secondary">REINTENTAR</button>
-        <button id="btn-menu-victory" class="btn-secondary">MENÚ</button>
-    </div>
-    </div>
+      <div id="screen-victory" class="screen">
+        <div class="screen-content">
+          <h2 class="screen-title victory">¡NIVEL COMPLETADO!</h2>
+          <p id="victory-level-name" class="screen-subtitle">Nivel 1</p>
+          <p id="victory-score" class="screen-score">0 orbes</p>
+          <p id="victory-best" class="screen-hint">Récord: 0</p>
+          <button id="btn-next" class="btn-primary">SIGUIENTE NIVEL</button>
+          <button id="btn-retry-victory" class="btn-secondary">REINTENTAR</button>
+          <button id="btn-menu-victory" class="btn-secondary">MENÚ</button>
+        </div>
+      </div>
+    </main>
 
-    <!-- Controles táctiles -->
-    <div id="touch-controls">
+    <!-- Barra inferior: controles táctiles -->
+    <footer id="bottom-bar">
       <div class="touch-group left">
         <button id="btn-left" class="touch-btn" aria-label="Izquierda">◀</button>
         <button id="btn-right" class="touch-btn" aria-label="Derecha">▶</button>
       </div>
       <div class="touch-group right">
         <button id="btn-jump" class="touch-btn jump" aria-label="Saltar">▲</button>
+        <button id="btn-pause" class="touch-btn pause" aria-label="Pausa">❚❚</button>
       </div>
-      <button id="btn-pause" class="touch-btn pause" aria-label="Pausa">❚❚</button>
-    </div>
+    </footer>
+  </div>
 
-    <div id="loading">Cargando…</div>
-  </main>
+  <div id="loading">Cargando…</div>
   <script type="module" src="./src/main.js"></script>
 </body>
 </html>
