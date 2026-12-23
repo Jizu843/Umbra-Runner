@@ -19,7 +19,6 @@ import { LEVELS } from './data/levels.js';
 // --- DOM ---
 const loading = document.getElementById('loading');
 const canvas = document.getElementById('game-canvas');
-const fpsEl = document.getElementById('fps');
 const scoreEl = document.getElementById('score-value');
 const bestEl = document.getElementById('best-value');
 const gameoverScoreEl = document.getElementById('gameover-score');
@@ -492,19 +491,9 @@ function render() {
 }
 
 let fpsTimer = 0;
-function tickFps(dt) {
-  fpsTimer += dt;
-  if (fpsTimer >= 1) {
-    fpsTimer = 0;
-    if (fpsEl) fpsEl.textContent = `FPS: ${loop.getStats().fps}`;
-  }
-}
 
 const loop = createLoop({
-  update: (dt) => {
-    update(dt);
-    tickFps(dt);
-  },
+  update,
   render,
 });
 
