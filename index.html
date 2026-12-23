@@ -9,28 +9,43 @@
 </head>
 <body>
   <div id="app">
-    <!-- Barra superior: HUD -->
-    <header id="top-bar">
-      <div id="hud-lives">
-        <span class="hud-label">VIDAS</span>
-        <div id="lives-container"></div>
-      </div>
-      <div id="hud-score">
-        <span class="hud-label">ORBES</span>
-        <span id="score-value">0 / 0</span>
-      </div>
-      <div id="hud-best">
-        <span class="hud-label">RÉCORD</span>
-        <span id="best-value">0</span>
-      </div>
-      <button id="btn-mute" class="hud-btn" aria-label="Silenciar">🔊</button>
-    </header>
-
-    <!-- Marco de juego -->
+    <div id="rotate-hint">
+      <div class="rotate-icon">⟳</div>
+      <p>Gira tu dispositivo para una mejor experiencia</p>
+    </div>
+    <!-- Marco de juego: canvas + overlays + HUD + controles superpuestos -->
     <main id="game-frame">
       <canvas id="game-canvas" width="480" height="270"></canvas>
 
-      <!-- Pantallas overlay (dentro del marco) -->
+      <!-- HUD superpuesto (tira superior compacta) -->
+      <header id="top-bar">
+        <div id="hud-lives">
+          <div id="lives-container"></div>
+        </div>
+        <div id="hud-score">
+          <span class="hud-label">ORBES</span>
+          <span id="score-value">0 / 0</span>
+        </div>
+        <div id="hud-best">
+          <span class="hud-label">RÉCORD</span>
+          <span id="best-value">0</span>
+        </div>
+        <button id="btn-mute" class="hud-btn" aria-label="Silenciar">🔊</button>
+      </header>
+
+      <!-- Controles táctiles superpuestos -->
+      <footer id="bottom-bar">
+        <div class="touch-group left">
+          <button id="btn-left" class="touch-btn" aria-label="Izquierda">◀</button>
+          <button id="btn-right" class="touch-btn" aria-label="Derecha">▶</button>
+        </div>
+        <div class="touch-group right">
+          <button id="btn-jump" class="touch-btn jump" aria-label="Saltar">▲</button>
+          <button id="btn-pause" class="touch-btn pause" aria-label="Pausa">❚❚</button>
+        </div>
+      </footer>
+
+      <!-- Pantallas overlay -->
       <div id="screen-menu" class="screen">
         <div class="screen-content">
           <h1 id="menu-title">UMBRA<span>RUNNER</span></h1>
@@ -74,18 +89,6 @@
         </div>
       </div>
     </main>
-
-    <!-- Barra inferior: controles táctiles -->
-    <footer id="bottom-bar">
-      <div class="touch-group left">
-        <button id="btn-left" class="touch-btn" aria-label="Izquierda">◀</button>
-        <button id="btn-right" class="touch-btn" aria-label="Derecha">▶</button>
-      </div>
-      <div class="touch-group right">
-        <button id="btn-jump" class="touch-btn jump" aria-label="Saltar">▲</button>
-        <button id="btn-pause" class="touch-btn pause" aria-label="Pausa">❚❚</button>
-      </div>
-    </footer>
   </div>
 
   <div id="loading">Cargando…</div>
