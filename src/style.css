@@ -148,16 +148,17 @@ html, body {
 }
 
 /* ---------- CONTROLES SUPERPUESTOS ---------- */
+
 #bottom-bar {
   position: absolute;
   bottom: 0;
   left: 0;
   right: 0;
-  display: none; /* oculto en escritorio */
+  display: none;
   align-items: flex-end;
   justify-content: space-between;
-  padding: 10px 14px;
-  pointer-events: none; /* no bloquea toques al canvas */
+  padding: clamp(8px, 2vmin, 16px) clamp(10px, 3vmin, 20px);
+  pointer-events: none;
   z-index: 10;
 }
 @media (hover: none) and (pointer: coarse) {
@@ -166,56 +167,74 @@ html, body {
 
 .touch-group {
   display: flex;
-  gap: 10px;
-  pointer-events: auto; /* los botones sí reciben toques */
+  gap: clamp(8px, 2vmin, 14px);
+  pointer-events: auto;
 }
 
+
 .touch-btn {
-  width: 56px;
-  height: 56px;
+  /* Tamaño: escala con la dimensión más pequeña del viewport.
+     Mínimo 56px (cómodo para dedo), máximo 76px (no tapa el juego). */
+  width: clamp(68px, 14vmin, 92px);
+  height: clamp(68px, 14vmin, 92px);
+  font-size: clamp(24px, 5vmin, 32px);
   border-radius: 50%;
   border: 2px solid rgba(0, 229, 255, 0.75);
-  background: rgba(10, 10, 20, 0.55);
+  background: rgba(10, 10, 20, 0.45);
   color: #00e5ff;
-  font-size: 20px;
   font-family: ui-monospace, monospace;
   display: flex;
   align-items: center;
   justify-content: center;
-  touch-action: none;
+  touch-action: manipulation;
   user-select: none;
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
-  box-shadow: 0 0 14px rgba(0, 229, 255, 0.3), inset 0 0 10px rgba(0, 229, 255, 0.15);
+  box-shadow: 0 0 12px rgba(0, 229, 255, 0.25), inset 0 0 10px rgba(0, 229, 255, 0.12);
   text-shadow: 0 0 6px rgba(0, 229, 255, 0.8);
-  transition: transform 0.08s ease, background 0.1s ease;
+  transition: transform 0.08s ease, background 0.1s ease, box-shadow 0.1s ease;
   backdrop-filter: blur(2px);
+  position: relative;
 }
+
+/* Área de toque invisible más grande que el círculo visual.
+   El dedo acierta aunque no toque exactamente el círculo. */
+.touch-btn::before {
+  content: '';
+  position: absolute;
+  inset: -14px;
+  border-radius: 50%;
+}
+
 .touch-btn:active {
   transform: scale(0.92);
-  background: rgba(0, 229, 255, 0.25);
+  background: rgba(0, 229, 255, 0.3);
+  box-shadow: 0 0 20px rgba(0, 229, 255, 0.5), inset 0 0 12px rgba(0, 229, 255, 0.25);
 }
 
 .touch-btn.jump {
   border-color: rgba(255, 42, 109, 0.8);
   color: #ff2a6d;
-  box-shadow: 0 0 14px rgba(255, 42, 109, 0.35), inset 0 0 10px rgba(255, 42, 109, 0.15);
+  box-shadow: 0 0 12px rgba(255, 42, 109, 0.3), inset 0 0 10px rgba(255, 42, 109, 0.12);
   text-shadow: 0 0 6px rgba(255, 42, 109, 0.8);
 }
 .touch-btn.jump:active {
-  background: rgba(255, 42, 109, 0.25);
+  background: rgba(255, 42, 109, 0.3);
+  box-shadow: 0 0 20px rgba(255, 42, 109, 0.55), inset 0 0 12px rgba(255, 42, 109, 0.25);
 }
 
 .touch-btn.pause {
+  /* La pausa no necesita ser tan grande como movimiento/salto */
+  width: clamp(52px, 10vmin, 68px);
+  height: clamp(52px, 10vmin, 68px);
+  font-size: clamp(16px, 3.5vmin, 22px);
   border-color: rgba(168, 85, 247, 0.7);
   color: #a855f7;
   box-shadow: 0 0 12px rgba(168, 85, 247, 0.3);
-  font-size: 14px;
-  width: 44px;
-  height: 44px;
 }
 .touch-btn.pause:active {
-  background: rgba(168, 85, 247, 0.25);
+  background: rgba(168, 85, 247, 0.3);
+  box-shadow: 0 0 20px rgba(168, 85, 247, 0.5);
 }
 
 /* ---------- PANTALLAS OVERLAY ---------- */
