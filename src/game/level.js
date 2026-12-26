@@ -78,12 +78,17 @@ export function createLevel(rows) {
 
 // --- Render de tiles con estética cyberpunk-gótica ---
 export function renderLevel(renderer, level, camera, time = 0) {
+
   const { ctx, canvas } = renderer;
+  const zoom = camera.zoom || 1;
+  const viewW = canvas.width / zoom;
+  const viewH = canvas.height / zoom;
 
   const startX = Math.max(0, Math.floor(camera.x / TILE_SIZE));
   const startY = Math.max(0, Math.floor(camera.y / TILE_SIZE));
-  const endX = Math.min(level.width, Math.ceil((camera.x + canvas.width) / TILE_SIZE));
-  const endY = Math.min(level.height, Math.ceil((camera.y + canvas.height) / TILE_SIZE));
+  const endX = Math.min(level.width, Math.ceil((camera.x + viewW) / TILE_SIZE));
+  const endY = Math.min(level.height, Math.ceil((camera.y + viewH) / TILE_SIZE));
+
 
   for (let ty = startY; ty < endY; ty++) {
     for (let tx = startX; tx < endX; tx++) {
