@@ -471,15 +471,29 @@ function checkCollectAudio() {
 }
 
 function render() {
+  const renderCam = cam.getRenderCamera();
+  const zoom = cam.camera.zoom;
+
+  // El fondo se dibuja SIN zoom (usa su propio parallax con camera.x).
+  // Si quieres que el fondo también se acerque, aplica zoom antes.
   background.render(cam.camera, globalTime);
 
-  const renderCam = cam.getRenderCamera();
+  // Aplicar zoom al contexto para el mundo
+  renderer.ctx.save();
+  renderer.ctx.scale(zoom, zoom);
 
+  // A partir de aquí, todo se dibuja en coordenadas de mundo escaladas.
+  // Los módulos siguen restando camera.x/y como siempre.
+  // Pero OJO: el ancho/alto del canvas en coordenadas de mundo ahora es
+  // canvas.width/zoom y canvas.height/zoom. Los módulos que usan
+  // `canvas.width` para calcular rangos visibles deben usar el viewport escalado.
   renderLevel(renderer, level, renderCam, globalTime);
   hazards.render(renderCam);
   collectibles.render(renderCam);
   playerCtl.render(renderCam);
   particles.render(renderCam);
+
+  renderer.ctx.restore();
 
   if (screens.current === SCREEN.PLAYING) {
     renderer.text('R = reiniciar', canvas.width - 50, canvas.height - 10, {
