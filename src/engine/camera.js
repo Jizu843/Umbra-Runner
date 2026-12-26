@@ -1,12 +1,12 @@
 // engine/camera.js
-// Cámara con seguimiento suavizado, límites y screen shake.
+// Cámara con seguimiento suavizado, límites, screen shake y zoom.
 
 export function createCamera(canvas) {
   const camera = {
     x: 0,
     y: 0,
     smoothing: 8,
-    // Shake
+    zoom: 1.5, // factor de zoom: 1 = sin zoom, 1.5 = 50% más cerca
     shakeTime: 0,
     shakeDuration: 0,
     shakeMagnitude: 0,
@@ -14,17 +14,29 @@ export function createCamera(canvas) {
     shakeY: 0,
   };
 
+  // Viewport visible en coordenadas de mundo (con zoom aplicado)
+  function getViewWidth() {
+    return canvas.width / camera.zoom;
+  }
+  function getViewHeight() {
+    return canvas.height / camera.zoom;
+  }
+
   function update(dt, target, level) {
-    // Seguimiento
-    const targetX = target.x - canvas.width / 2;
-    const targetY = target.y - canvas.height / 2;
+    const viewW = getViewWidth();
+    const viewH = getViewHeight();
+
+    // Centrar en el jugador
+    const targetX = target.x - viewW / 2;
+    const targetY = target.y - viewH / 2;
+
     const t = 1 - Math.exp(-camera.smoothing * dt);
     camera.x += (targetX - camera.x) * t;
     camera.y += (targetY - camera.y) * t;
 
-    // Límites
-    const maxX = Math.max(0, level.pixelWidth - canvas.width);
-    const maxY = Math.max(0, level.pixelHeight - canvas.height);
+    // Límites: no mostrar fuera del nivel
+    const maxX = Math.max(0, level.pixelWidth - viewW);
+    const maxY = Math.max(0, level.pixelHeight - viewH);
     camera.x = Math.max(0, Math.min(maxX, camera.x));
     camera.y = Math.max(0, Math.min(maxY, camera.y));
 
@@ -42,7 +54,6 @@ export function createCamera(canvas) {
   }
 
   function shake(magnitude, duration) {
-    // Si ya hay shake, quedarse con el más fuerte
     if (magnitude * duration > camera.shakeMagnitude * camera.shakeTime) {
       camera.shakeMagnitude = magnitude;
       camera.shakeDuration = duration;
@@ -50,13 +61,13 @@ export function createCamera(canvas) {
     }
   }
 
-  // Devuelve la cámara "efectiva" con shake aplicado (para render)
   function getRenderCamera() {
-    return {
-      x: camera.x + camera.shakeX,
-      y: camera.y + camera.shakeY,
-    };
-  }
+  return {
+    x: camera.x + camera.shakeX,
+    y: camera.y + camera.shakeY,
+    zoom: camera.zoom,
+  };
+}
 
   return { camera, update, shake, getRenderCamera };
 }
